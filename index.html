@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel Comercial</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{--ink:#03070f;--glass:rgba(9,17,34,.45);--edge:rgba(160,205,255,.18);--tx:#e8f2ff;--mut:#93a9c8;--sig:#4cc9f0;--ok:#4ade80;--amb:#ffb454}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(110% 90% at 50% 45%,#0a1630 0%,var(--ink) 75%);color:var(--tx);font-family:Manrope,system-ui,sans-serif;overflow:hidden;padding:2.4vh 1.6vw}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Mapa Kaspersky ao fundo, centralizado, sem receber cliques */
+#mapa{position:fixed;left:50%;top:50%;width:900px;height:900px;border:0;transform:translate(-50%,-50%) scale(var(--s,1));mix-blend-mode:screen;pointer-events:none;z-index:0}
+
+#grid{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:1fr 70vh 1fr;gap:1.6vw}
+.col{display:flex;flex-direction:column;gap:1.8vh;min-height:0}
+.g{background:var(--glass);border:1px solid var(--edge);border-radius:1.6vh;backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+
+h1{font-size:2.6vh;font-weight:600;color:var(--mut)}
+#tag{color:var(--amb);font-size:1.6vh;margin-top:.5vh}
+#clock{font:500 8vh/1 Unbounded,Manrope,sans-serif;font-variant-numeric:tabular-nums;text-align:right;text-shadow:0 0 30px rgba(76,201,240,.35)}
+#date{font-size:2.3vh;color:var(--mut);text-align:right;text-transform:capitalize;margin-top:.8vh}
+
+#kpis{display:grid;grid-template-columns:1fr 1fr;gap:1.2vw}
+.k{padding:1.6vh 1.1vw}
+.k span{font-size:2vh;color:var(--mut);font-weight:600}
+.k b{display:block;font:700 7vh/1.1 Unbounded,Manrope,sans-serif;font-variant-numeric:tabular-nums;margin:.5vh 0 .6vh}
+.k small{font-size:1.7vh;color:var(--mut)}
+.bar{height:.7vh;background:rgba(255,255,255,.1);border-radius:1vh;overflow:hidden;margin-top:.9vh}
+.bar u{display:block;height:100%;border-radius:1vh;background:linear-gradient(90deg,var(--sig),#9be7ff);box-shadow:0 0 1.4vh var(--sig);transition:width 1.2s}
+.bar u.done{background:linear-gradient(90deg,var(--ok),#a7f3c0);box-shadow:0 0 1.4vh var(--ok)}
+
+.p{padding:1.8vh 1.2vw;overflow:hidden;flex:1;min-height:0}
+.p h2{font-size:2.1vh;color:var(--sig);font-weight:800;margin-bottom:1.2vh}
+.f{margin-bottom:1.1vh}.f div{display:flex;justify-content:space-between;font-size:2.1vh;margin-bottom:.4vh}
+.f u{display:block;height:2vh;border-radius:.8vh;background:linear-gradient(90deg,rgba(76,201,240,.85),rgba(155,231,255,.5));transition:width 1.2s}
+.row{display:flex;gap:1vw;padding:.9vh 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:2.1vh;align-items:baseline}
+.row:last-child{border:0}.row time{color:var(--sig);font-weight:800;min-width:5ch;font-variant-numeric:tabular-nums}
+.row small{display:block;color:var(--mut);font-size:1.7vh}
+
+#ed{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:9}
+#ed.on{display:grid}
+#ed form{background:#0c1730;border:1px solid var(--edge);border-radius:1.5vh;padding:3vh;width:min(720px,92vw);max-height:90vh;overflow:auto;display:grid;gap:1.2vh}
+#ed label{display:grid;grid-template-columns:1fr 130px;gap:1vw;align-items:center;font-size:2vh}
+#ed input,#ed textarea{background:var(--ink);color:var(--tx);border:1px solid var(--edge);border-radius:6px;padding:.8vh 1vh;font:inherit}
+#ed textarea{width:100%;height:14vh}
+#ed button{background:var(--sig);color:#04101c;font-weight:800;border:0;border-radius:6px;padding:1.2vh;font-size:2vh;cursor:pointer}
+</style>
+</head>
+<body>
+<iframe id="mapa" title="Mapa de ameaças Kaspersky" width="900" height="900" src="https://cybermap.kaspersky.com/pt/widget/dynamic/dark" frameborder="0"></iframe>
+
+<div id="grid">
+ <div class="col">
+  <div><h1>Comercial · Ativa Security</h1><div id="tag">Dados de exemplo — aperte E para editar</div></div>
+  <section id="kpis"></section>
+  <div class="p g"><h2>Funil de vendas</h2><div id="funil"></div></div>
+ </div>
+ <div></div>
+ <div class="col">
+  <div><div id="clock"></div><div id="date"></div></div>
+  <div class="p g"><h2>Agenda de hoje</h2><div id="agenda"></div></div>
+  <div class="p g"><h2>Atividade recente</h2><div id="feed"></div></div>
+ </div>
+</div>
+
+<div id="ed"><form id="f"></form></div>
+
+<script>
+const D0={
+ leads:{v:12,m:15,l:"Leads novos"},emails:{v:48,m:60,l:"E-mails enviados"},reunioes:{v:3,m:5,l:"Reuniões marcadas"},propostas:{v:2,m:3,l:"Propostas enviadas"},
+ funil:{"Prospecção":64,"Contato feito":31,"Reunião":12,"Proposta":6,"Fechado":2},
+ agenda:"09:30 | Reunião com cliente | Apresentação SASE\n11:00 | Follow-up | Proposta EDR\n14:30 | Call | Parceiro\n16:00 | Prospecção LinkedIn | Bloco de 1h",
+ feed:"10:42 | E-mail enviado | Proposta de backup\n10:15 | Lead novo | LinkedIn\n09:50 | Reunião marcada | Quinta, 14h\n09:20 | E-mail enviado | Follow-up firewall"
+};
+let D;try{D=JSON.parse(localStorage.getItem("painel"))||D0}catch(e){D=D0}
+const $=s=>document.querySelector(s),sv=()=>{try{localStorage.setItem("painel",JSON.stringify(D))}catch(e){}};
+const rows=t=>t.split("\n").filter(Boolean).map(l=>l.split("|").map(x=>x.trim()));
+function draw(){
+ $("#kpis").innerHTML=["leads","emails","reunioes","propostas"].map(k=>{const o=D[k],p=Math.min(100,o.v/o.m*100);return `<div class="k g"><span>${o.l}</span><b>${o.v}</b><small>meta do dia: ${o.m}</small><div class="bar"><u class="${p>=100?"done":""}" style="width:${p}%"></u></div></div>`}).join("");
+ const mx=Math.max(...Object.values(D.funil),1);
+ $("#funil").innerHTML=Object.entries(D.funil).map(([n,v])=>`<div class="f"><div><span>${n}</span><b>${v}</b></div><u style="width:${Math.max(6,v/mx*100)}%"></u></div>`).join("");
+ const li=r=>`<div class="row"><time>${r[0]}</time><div>${r[1]||""}<small>${r[2]||""}</small></div></div>`;
+ $("#agenda").innerHTML=rows(D.agenda).map(li).join("");
+ $("#feed").innerHTML=rows(D.feed).map(li).join("");
+}
+function tick(){const n=new Date();$("#clock").textContent=n.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("#date").textContent=n.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
+function fit(){document.documentElement.style.setProperty("--s",Math.min(innerHeight*.98,innerWidth*.62)/900)}
+function edit(){
+ const f=$("#f");
+ f.innerHTML=["leads","emails","reunioes","propostas"].map(k=>`<label>${D[k].l} (hoje / meta)<span><input id="${k}v" type="number" value="${D[k].v}" style="width:60px"> <input id="${k}m" type="number" value="${D[k].m}" style="width:60px"></span></label>`).join("")
+ +Object.entries(D.funil).map(([n,v])=>`<label>Funil: ${n}<input id="fn-${n}" type="number" value="${v}"></label>`).join("")
+ +`<label style="grid-template-columns:1fr">Agenda (hora | título | detalhe)<textarea id="ag">${D.agenda}</textarea></label><label style="grid-template-columns:1fr">Atividade (hora | título | detalhe)<textarea id="fd">${D.feed}</textarea></label><button>Salvar</button>`;
+ $("#ed").classList.add("on");
+}
+$("#f").onsubmit=e=>{e.preventDefault();
+ for(const k of["leads","emails","reunioes","propostas"]){D[k].v=+$("#"+k+"v").value;D[k].m=+$("#"+k+"m").value}
+ for(const n in D.funil)D.funil[n]=+document.getElementById("fn-"+n).value;
+ D.agenda=$("#ag").value;D.feed=$("#fd").value;sv();$("#ed").classList.remove("on");draw()};
+addEventListener("keydown",e=>{const on=$("#ed").classList.contains("on");if(e.key==="Escape")$("#ed").classList.remove("on");else if(!on&&(e.key==="e"||e.key==="E")){e.preventDefault();edit()}else if(!on&&(e.key==="f"||e.key==="F")){try{document.documentElement.requestFullscreen()}catch(x){}}});
+addEventListener("resize",fit);fit();draw();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
