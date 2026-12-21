@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@500;700&display=swap">
 <style>
-:root{--ink:#03070f;--glass:rgba(9,17,34,.45);--edge:rgba(160,205,255,.18);--tx:#e8f2ff;--mut:#93a9c8;--sig:#4cc9f0;--ok:#4ade80;--amb:#ffb454}
+:root{--ink:#03070f;--glass:rgba(40,100,190,.12);--edge:rgba(160,205,255,.28);--tx:#e8f2ff;--mut:#93a9c8;--sig:#4cc9f0;--ok:#4ade80;--amb:#ffb454}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:radial-gradient(110% 90% at 50% 45%,#0a1630 0%,var(--ink) 75%);color:var(--tx);font-family:Manrope,system-ui,sans-serif;overflow:hidden;padding:2.4vh 1.6vw}
@@ -18,7 +18,8 @@ body{background:radial-gradient(110% 90% at 50% 45%,#0a1630 0%,var(--ink) 75%);c
 
 #grid{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:1fr 70vh 1fr;gap:1.6vw}
 .col{display:flex;flex-direction:column;gap:1.8vh;min-height:0}
-.g{background:var(--glass);border:1px solid var(--edge);border-radius:1.6vh;backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.g{background:var(--glass);border:1px solid var(--edge);border-radius:1.6vh;backdrop-filter:blur(3px) saturate(1.4);-webkit-backdrop-filter:blur(3px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 24px rgba(76,201,240,.08)}
+.g,.g *{text-shadow:0 1px 6px rgba(2,8,20,.9)}
 
 h1{font-size:2.6vh;font-weight:600;color:var(--mut)}
 #tag{color:var(--amb);font-size:1.6vh;margin-top:.5vh}
@@ -90,7 +91,7 @@ function draw(){
  $("#feed").innerHTML=rows(D.feed).map(li).join("");
 }
 function tick(){const n=new Date();$("#clock").textContent=n.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("#date").textContent=n.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
-function fit(){document.documentElement.style.setProperty("--s",Math.min(innerHeight*.98,innerWidth*.62)/900)}
+function fit(){document.documentElement.style.setProperty("--s",Math.min(innerHeight*1.12,innerWidth*.75)/900)}
 function edit(){
  const f=$("#f");
  f.innerHTML=["leads","emails","reunioes","propostas"].map(k=>`<label>${D[k].l} (hoje / meta)<span><input id="${k}v" type="number" value="${D[k].v}" style="width:60px"> <input id="${k}m" type="number" value="${D[k].m}" style="width:60px"></span></label>`).join("")
